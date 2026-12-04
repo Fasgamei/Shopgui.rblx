@@ -1,0 +1,1776 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+	<Meta name="ExplicitAutoJoints">true</Meta>
+	<External>null</External>
+	<External>nil</External>
+	<Item class="Workspace" referent="RBX00000000000000000000000000000003">
+		<Properties>
+			<string name="Name">Workspace</string>
+		</Properties>
+		<Item class="Part" referent="RBX00000000000000000000000000000001">
+			<Properties>
+				<string name="Name">Baseplate</string>
+				<bool name="Anchored">true</bool>
+				<CoordinateFrame name="CFrame"><X>0</X><Y>-10</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+				<Vector3 name="size"><X>512</X><Y>20</Y><Z>512</Z></Vector3>
+				<Vector3 name="Size"><X>512</X><Y>20</Y><Z>512</Z></Vector3>
+				<Color3uint8 name="Color3uint8">6512482</Color3uint8>
+			</Properties>
+		</Item>
+		<Item class="SpawnLocation" referent="RBX00000000000000000000000000000002">
+			<Properties>
+				<string name="Name">SpawnLocation</string>
+				<bool name="Anchored">true</bool>
+				<CoordinateFrame name="CFrame"><X>0</X><Y>0.5</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+				<Vector3 name="size"><X>12</X><Y>1</Y><Z>12</Z></Vector3>
+				<Vector3 name="Size"><X>12</X><Y>1</Y><Z>12</Z></Vector3>
+			</Properties>
+		</Item>
+	</Item>
+	<Item class="ReplicatedStorage" referent="RBX00000000000000000000000000000005">
+		<Properties>
+			<string name="Name">ReplicatedStorage</string>
+		</Properties>
+		<Item class="ModuleScript" referent="RBX00000000000000000000000000000004">
+			<Properties>
+				<string name="Name">ShopConfig</string>
+				<ProtectedString name="Source"><![CDATA[-- ShopConfig (ModuleScript) -> ReplicatedStorage
+-- Everything you may want to change lives in this file.
+
+local Config = {}
+
+-- General ----------------------------------------------------------------
+Config.Language = "ar"             -- "ar" (right-to-left) or "en"
+Config.OpenKey = Enum.KeyCode.B    -- key that opens / closes the shop
+Config.ShowOpenButton = true       -- floating button on the left of the screen
+Config.PromptTag = "ShopPrompt"    -- give a ProximityPrompt this tag (Tag Editor) to open the shop with it
+
+-- Currency ---------------------------------------------------------------
+Config.StatName = "Coins"          -- name shown on the leaderboard
+Config.StartCoins = 500            -- coins for a brand-new player
+Config.PassiveIncome = { Amount = 5, Interval = 10 } -- testing helper: +5 every 10s. Amount = 0 turns it off
+
+-- Saving -----------------------------------------------------------------
+Config.UseDataStore = true         -- while testing in Studio enable "Studio Access to API Services"
+Config.DataStoreName = "NovaShop_v1"
+Config.AutosaveSeconds = 90
+
+-- Server rules -----------------------------------------------------------
+Config.PurchaseCooldown = 0.6      -- minimum seconds between two purchases from one player
+Config.ToolsFolder = "ShopTools"   -- Folder inside ServerStorage that holds your Tool objects
+Config.Base = { WalkSpeed = 16, JumpPower = 50, MaxHealth = 100 }
+
+-- Look -------------------------------------------------------------------
+Config.Theme = {
+	Overlay = Color3.fromRGB(6, 8, 14),
+	Window = Color3.fromRGB(20, 22, 32),
+	Panel = Color3.fromRGB(27, 30, 43),
+	Card = Color3.fromRGB(34, 38, 54),
+	Stroke = Color3.fromRGB(55, 61, 84),
+	Text = Color3.fromRGB(242, 244, 252),
+	SubText = Color3.fromRGB(144, 153, 182),
+	Accent = Color3.fromRGB(124, 92, 255),
+	Accent2 = Color3.fromRGB(64, 156, 255),
+	Success = Color3.fromRGB(46, 204, 142),
+	Danger = Color3.fromRGB(240, 96, 96),
+	Coin = Color3.fromRGB(255, 205, 77),
+}
+
+Config.Rarity = {
+	Common = Color3.fromRGB(160, 168, 190),
+	Rare = Color3.fromRGB(64, 156, 255),
+	Epic = Color3.fromRGB(176, 96, 255),
+	Legendary = Color3.fromRGB(255, 176, 46),
+}
+
+Config.Strings = {
+	ar = {
+		Title = "المتجر", OpenButton = "المتجر", All = "الكل", Search = "ابحث عن منتج...",
+		Buy = "شراء", Owned = "مملوك", NoFunds = "رصيدك لا يكفي",
+		ConfirmTitle = "تأكيد الشراء", ConfirmText = "هل تريد شراء %s مقابل %s؟",
+		Yes = "تأكيد", Cancel = "إلغاء", Empty = "لا توجد منتجات مطابقة",
+		Bought = "تم شراء %s بنجاح",
+		ErrFunds = "رصيدك لا يكفي لشراء هذا المنتج", ErrOwned = "أنت تملك هذا المنتج بالفعل",
+		ErrBusy = "انتظر قليلاً ثم حاول مرة أخرى", ErrLoading = "بياناتك قيد التحميل، حاول بعد لحظات",
+		ErrGeneric = "تعذر إتمام العملية",
+		Common = "عادي", Rare = "نادر", Epic = "ملحمي", Legendary = "أسطوري",
+	},
+	en = {
+		Title = "Shop", OpenButton = "Shop", All = "All", Search = "Search items...",
+		Buy = "Buy", Owned = "Owned", NoFunds = "Not enough coins",
+		ConfirmTitle = "Confirm purchase", ConfirmText = "Buy %s for %s?",
+		Yes = "Confirm", Cancel = "Cancel", Empty = "No matching items",
+		Bought = "You bought %s",
+		ErrFunds = "You don't have enough coins", ErrOwned = "You already own this item",
+		ErrBusy = "Slow down and try again", ErrLoading = "Your data is still loading",
+		ErrGeneric = "Purchase failed",
+		Common = "Common", Rare = "Rare", Epic = "Epic", Legendary = "Legendary",
+	},
+}
+
+-- Names can be a plain string, or a table like { ar = "...", en = "..." }
+Config.Categories = {
+	{ Id = "tools",   Name = { ar = "الأدوات",   en = "Tools" },   Icon = "⚔️" },
+	{ Id = "boosts",  Name = { ar = "التعزيزات", en = "Boosts" },  Icon = "⚡" },
+	{ Id = "potions", Name = { ar = "الجرعات",   en = "Potions" }, Icon = "🧪" },
+}
+
+-- Item fields:
+--   Id (unique)  Name  Desc  Category  Price  Rarity (Common/Rare/Epic/Legendary)
+--   Icon (emoji)  or  Image ("rbxassetid://123")
+--   Type = "Tool"  gives the Tool called ToolName (default: Id) from ServerStorage.<ToolsFolder>
+--   Type = "Stat"  permanent boost: Stat = "WalkSpeed" | "JumpPower" | "MaxHealth", Value = amount added
+--   Type = "Heal"  instant heal of Value HP, can be bought again and again
+Config.Items = {
+	{ Id = "iron_sword",   Name = "سيف حديدي",    Desc = "سيف خفيف ومناسب للمبتدئين",     Category = "tools",   Price = 150,  Rarity = "Common",    Icon = "🗡️", Type = "Tool" },
+	{ Id = "hunter_bow",   Name = "قوس الصياد",   Desc = "دقة عالية للأهداف البعيدة",       Category = "tools",   Price = 450,  Rarity = "Rare",      Icon = "🏹", Type = "Tool" },
+	{ Id = "fire_staff",   Name = "عصا النار",    Desc = "تحرق أعداءك من بعيد",            Category = "tools",   Price = 1200, Rarity = "Epic",      Icon = "🔥", Type = "Tool" },
+	{ Id = "dragon_blade", Name = "نصل التنين",   Desc = "سلاح أسطوري يهابه الجميع",        Category = "tools",   Price = 4000, Rarity = "Legendary", Icon = "🐉", Type = "Tool" },
+
+	{ Id = "speed_1",      Name = "حذاء السرعة",  Desc = "+4 سرعة جري دائمة",              Category = "boosts",  Price = 200,  Rarity = "Common",    Icon = "👟", Type = "Stat", Stat = "WalkSpeed", Value = 4 },
+	{ Id = "speed_2",      Name = "حذاء الرياح",  Desc = "+8 سرعة جري دائمة",              Category = "boosts",  Price = 700,  Rarity = "Rare",      Icon = "💨", Type = "Stat", Stat = "WalkSpeed", Value = 8 },
+	{ Id = "jump_1",       Name = "نطّة الأرنب",  Desc = "قفزة أعلى بشكل دائم",             Category = "boosts",  Price = 250,  Rarity = "Common",    Icon = "🐇", Type = "Stat", Stat = "JumpPower", Value = 12 },
+	{ Id = "health_1",     Name = "قلب إضافي",    Desc = "+25 صحة قصوى",                   Category = "boosts",  Price = 500,  Rarity = "Rare",      Icon = "❤️", Type = "Stat", Stat = "MaxHealth", Value = 25 },
+	{ Id = "health_2",     Name = "درع التنين",   Desc = "+100 صحة قصوى",                  Category = "boosts",  Price = 3500, Rarity = "Legendary", Icon = "🛡️", Type = "Stat", Stat = "MaxHealth", Value = 100 },
+
+	{ Id = "potion_small", Name = "جرعة صغيرة",   Desc = "تعالج 30 صحة فوراً",             Category = "potions", Price = 50,   Rarity = "Common",    Icon = "🧪", Type = "Heal", Value = 30 },
+	{ Id = "potion_big",   Name = "جرعة كبيرة",   Desc = "تعالج 100 صحة فوراً",            Category = "potions", Price = 120,  Rarity = "Rare",      Icon = "⚗️", Type = "Heal", Value = 100 },
+}
+
+-- Picks the right language from a string or an { ar = , en = } table
+function Config.T(value)
+	if type(value) == "table" then
+		return value[Config.Language] or value.en or value.ar or ""
+	end
+	return value
+end
+
+-- Items that can be bought again and again instead of being owned once
+function Config.IsRepeatable(item)
+	return item.Type == "Heal"
+end
+
+return Config
+]]></ProtectedString>
+			</Properties>
+		</Item>
+	</Item>
+	<Item class="ServerScriptService" referent="RBX00000000000000000000000000000008">
+		<Properties>
+			<string name="Name">ServerScriptService</string>
+		</Properties>
+		<Item class="ModuleScript" referent="RBX00000000000000000000000000000006">
+			<Properties>
+				<string name="Name">ShopData</string>
+				<ProtectedString name="Source"><![CDATA[-- ShopData (ModuleScript) -> ServerScriptService
+-- Loads and saves { coins = number, owned = { itemId, ... } } for every player.
+
+local DataStoreService = game:GetService("DataStoreService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("ShopConfig"))
+
+local Data = {}
+
+local store = nil
+if Config.UseDataStore then
+	local ok, result = pcall(function()
+		return DataStoreService:GetDataStore(Config.DataStoreName)
+	end)
+	if ok then
+		store = result
+	else
+		warn("[Shop] DataStore is unavailable: " .. tostring(result))
+	end
+end
+
+Data.Enabled = store ~= nil
+
+local warnedStudio = false
+
+local function keyFor(player)
+	return "u_" .. player.UserId
+end
+
+local function defaults()
+	return { coins = Config.StartCoins, owned = {} }
+end
+
+-- A request that Studio refuses will keep failing, so do not retry it.
+local function isStudioBlock(err)
+	local text = tostring(err)
+	if text:find("Studio") or text:find("403") then
+		if not warnedStudio then
+			warnedStudio = true
+			warn("[Shop] Saving is off in Studio. Turn on Game Settings > Security > 'Enable Studio Access to API Services' to test saving.")
+		end
+		return true
+	end
+	return false
+end
+
+-- Returns data, canSave.  canSave is false when the real save could not be read,
+-- so a failed read can never overwrite what the player already owns.
+function Data.load(player)
+	if not store then
+		return defaults(), false
+	end
+
+	for attempt = 1, 3 do
+		local ok, result = pcall(function()
+			return store:GetAsync(keyFor(player))
+		end)
+
+		if ok then
+			local data = defaults()
+			if type(result) == "table" then
+				if type(result.coins) == "number" then
+					data.coins = math.max(0, math.floor(result.coins))
+				end
+				if type(result.owned) == "table" then
+					for _, id in ipairs(result.owned) do
+						if type(id) == "string" then
+							table.insert(data.owned, id)
+						end
+					end
+				end
+			end
+			return data, true
+		end
+
+		if isStudioBlock(result) then
+			break
+		end
+		warn(string.format("[Shop] load failed for %s (try %d): %s", player.Name, attempt, tostring(result)))
+		task.wait(attempt * 1.5)
+	end
+
+	return defaults(), false
+end
+
+function Data.save(player, snapshot)
+	if not store then
+		return false
+	end
+
+	for attempt = 1, 3 do
+		local ok, err = pcall(function()
+			store:SetAsync(keyFor(player), snapshot)
+		end)
+
+		if ok then
+			return true
+		end
+		if isStudioBlock(err) then
+			return false
+		end
+		warn(string.format("[Shop] save failed for %s (try %d): %s", player.Name, attempt, tostring(err)))
+		task.wait(attempt * 2)
+	end
+
+	return false
+end
+
+return Data
+]]></ProtectedString>
+			</Properties>
+		</Item>
+		<Item class="Script" referent="RBX00000000000000000000000000000007">
+			<Properties>
+				<string name="Name">ShopServer</string>
+				<ProtectedString name="Source"><![CDATA[-- ShopServer (Script) -> ServerScriptService
+-- Owns the coins, validates every purchase, hands out items and saves data.
+-- The client only ever sends an item id, everything else is decided here.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("ShopConfig"))
+local Data = require(script.Parent:WaitForChild("ShopData"))
+
+-- Remotes are created here, so nothing has to be added by hand ---------------
+local remotes = Instance.new("Folder")
+remotes.Name = "ShopRemotes"
+remotes.Parent = ReplicatedStorage
+
+local purchaseRF = Instance.new("RemoteFunction")
+purchaseRF.Name = "Purchase"
+purchaseRF.Parent = remotes
+
+-- Lookups ---------------------------------------------------------------------
+local itemsById = {}
+for _, item in ipairs(Config.Items) do
+	if itemsById[item.Id] then
+		warn("[Shop] duplicate item id: " .. tostring(item.Id))
+	end
+	itemsById[item.Id] = item
+end
+
+local toolsFolder = ServerStorage:FindFirstChild(Config.ToolsFolder)
+if not toolsFolder then
+	toolsFolder = Instance.new("Folder")
+	toolsFolder.Name = Config.ToolsFolder
+	toolsFolder.Parent = ServerStorage
+end
+
+-- states[player] = { coins, owned, loaded, canSave, dirty, lastBuy }
+local states = {}
+
+-- Characters and items ------------------------------------------------------------
+local function getHumanoid(player)
+	local character = player.Character
+	return character and character:FindFirstChildOfClass("Humanoid")
+end
+
+local function bonusFor(state, stat)
+	local total = 0
+	for _, flag in ipairs(state.owned:GetChildren()) do
+		local item = itemsById[flag.Name]
+		if item and item.Type == "Stat" and item.Stat == stat then
+			total += item.Value or 0
+		end
+	end
+	return total
+end
+
+local function applyStats(player)
+	local state = states[player]
+	local humanoid = getHumanoid(player)
+	if not state or not humanoid then
+		return
+	end
+
+	local base = Config.Base
+	humanoid.WalkSpeed = base.WalkSpeed + bonusFor(state, "WalkSpeed")
+	humanoid.UseJumpPower = true
+	humanoid.JumpPower = base.JumpPower + bonusFor(state, "JumpPower")
+
+	local maxHealth = base.MaxHealth + bonusFor(state, "MaxHealth")
+	local oldMax = humanoid.MaxHealth
+	if oldMax ~= maxHealth then
+		humanoid.MaxHealth = maxHealth
+		humanoid.Health = math.clamp(humanoid.Health + (maxHealth - oldMax), 1, maxHealth)
+	end
+end
+
+local function makePlaceholderTool(item)
+	local tool = Instance.new("Tool")
+	tool.Name = Config.T(item.Name)
+	tool.ToolTip = Config.T(item.Desc) or ""
+	tool.CanBeDropped = false
+
+	local handle = Instance.new("Part")
+	handle.Name = "Handle"
+	handle.Size = Vector3.new(0.6, 0.6, 3.2)
+	handle.Material = Enum.Material.Neon
+	handle.Color = Config.Rarity[item.Rarity] or Color3.new(1, 1, 1)
+	handle.Parent = tool
+	return tool
+end
+
+local function findShopTool(parent, itemId)
+	if not parent then
+		return nil
+	end
+	for _, child in ipairs(parent:GetChildren()) do
+		if child:IsA("Tool") and child:GetAttribute("ShopItemId") == itemId then
+			return child
+		end
+	end
+	return nil
+end
+
+local function giveTool(player, item)
+	local backpack = player:FindFirstChildOfClass("Backpack")
+	if not backpack then
+		return false
+	end
+	if findShopTool(backpack, item.Id) or findShopTool(player.Character, item.Id) then
+		return true
+	end
+
+	local toolName = item.ToolName or item.Id
+	local template = toolsFolder:FindFirstChild(toolName)
+	local tool
+	if template and template:IsA("Tool") then
+		tool = template:Clone()
+	else
+		warn(string.format("[Shop] Tool '%s' was not found in ServerStorage.%s, giving a placeholder", toolName, Config.ToolsFolder))
+		tool = makePlaceholderTool(item)
+	end
+	tool:SetAttribute("ShopItemId", item.Id)
+	tool.Parent = backpack
+	return true
+end
+
+local function heal(player, amount)
+	local humanoid = getHumanoid(player)
+	if humanoid and humanoid.Health > 0 then
+		humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + amount)
+		return true
+	end
+	return false
+end
+
+-- Returns true when the player really received the item
+local function grant(player, item)
+	if item.Type == "Tool" then
+		return giveTool(player, item)
+	elseif item.Type == "Stat" then
+		return true -- applied right after the item is marked as owned
+	elseif item.Type == "Heal" then
+		return heal(player, item.Value or 0)
+	end
+	warn("[Shop] unknown item type: " .. tostring(item.Type))
+	return false
+end
+
+local function markOwned(state, itemId)
+	if state.owned:FindFirstChild(itemId) then
+		return
+	end
+	local flag = Instance.new("BoolValue")
+	flag.Name = itemId
+	flag.Value = true
+	flag.Parent = state.owned
+end
+
+-- Purchases -------------------------------------------------------------------------
+local function reply(ok, code)
+	return { ok = ok, code = code }
+end
+
+purchaseRF.OnServerInvoke = function(player, itemId)
+	local state = states[player]
+	if not state or not state.loaded then
+		return reply(false, "loading")
+	end
+
+	local now = os.clock()
+	if now - state.lastBuy < Config.PurchaseCooldown then
+		return reply(false, "busy")
+	end
+	state.lastBuy = now
+
+	local item = type(itemId) == "string" and itemsById[itemId] or nil
+	if not item then
+		return reply(false, "bad")
+	end
+
+	local repeatable = Config.IsRepeatable(item)
+	if not repeatable and state.owned:FindFirstChild(item.Id) then
+		return reply(false, "owned")
+	end
+
+	local price = math.max(0, math.floor(tonumber(item.Price) or 0))
+	if state.coins.Value < price then
+		return reply(false, "funds")
+	end
+
+	if not grant(player, item) then
+		return reply(false, "failed")
+	end
+
+	state.coins.Value -= price
+	if not repeatable then
+		markOwned(state, item.Id)
+		if item.Type == "Stat" then
+			applyStats(player)
+		end
+	end
+	return reply(true, "ok")
+end
+
+-- Players ---------------------------------------------------------------------------
+local function onCharacter(player, character)
+	local state = states[player]
+	if not state then
+		return
+	end
+	while not state.loaded and player.Parent do
+		task.wait(0.2) -- the character can spawn before the saved data is ready
+	end
+	if not player.Parent or player.Character ~= character then
+		return
+	end
+
+	if not character:WaitForChild("Humanoid", 10) then
+		return
+	end
+	applyStats(player)
+
+	if player:WaitForChild("Backpack", 10) then
+		for _, flag in ipairs(state.owned:GetChildren()) do
+			local item = itemsById[flag.Name]
+			if item and item.Type == "Tool" then
+				giveTool(player, item)
+			end
+		end
+	end
+end
+
+local function snapshot(state)
+	local ids = {}
+	for _, flag in ipairs(state.owned:GetChildren()) do
+		table.insert(ids, flag.Name)
+	end
+	return { coins = state.coins.Value, owned = ids }
+end
+
+local function saveState(player, state)
+	if not (state.loaded and state.canSave) then
+		return -- never write over a save that could not be read
+	end
+	state.dirty = false
+	if not Data.save(player, snapshot(state)) then
+		state.dirty = true
+	end
+end
+
+local function setupPlayer(player)
+	local leaderstats = player:FindFirstChild("leaderstats")
+	if not leaderstats then
+		leaderstats = Instance.new("Folder")
+		leaderstats.Name = "leaderstats"
+		leaderstats.Parent = player
+	end
+
+	local coins = Instance.new("IntValue")
+	coins.Name = Config.StatName
+	coins.Parent = leaderstats
+
+	local owned = Instance.new("Folder")
+	owned.Name = "ShopOwned"
+	owned.Parent = player
+
+	local state = { coins = coins, owned = owned, loaded = false, canSave = false, dirty = false, lastBuy = -10 }
+	states[player] = state
+
+	coins.Changed:Connect(function()
+		state.dirty = true
+	end)
+
+	player.CharacterAdded:Connect(function(character)
+		onCharacter(player, character)
+	end)
+	if player.Character then
+		task.spawn(onCharacter, player, player.Character)
+	end
+
+	local data, canSave = Data.load(player)
+	if not player.Parent then
+		return
+	end
+
+	coins.Value = data.coins
+	for _, id in ipairs(data.owned) do
+		if itemsById[id] then
+			markOwned(state, id)
+		end
+	end
+	state.canSave = canSave
+	state.dirty = false
+	state.loaded = true
+end
+
+Players.PlayerAdded:Connect(setupPlayer)
+for _, player in ipairs(Players:GetPlayers()) do
+	task.spawn(setupPlayer, player)
+end
+
+Players.PlayerRemoving:Connect(function(player)
+	local state = states[player]
+	if state then
+		saveState(player, state)
+		states[player] = nil
+	end
+end)
+
+-- Autosave, passive income and shutdown -------------------------------------------------
+task.spawn(function()
+	while true do
+		task.wait(Config.AutosaveSeconds)
+		for player, state in pairs(states) do
+			if state.dirty then
+				saveState(player, state)
+			end
+		end
+	end
+end)
+
+local income = Config.PassiveIncome
+if income and income.Amount > 0 then
+	task.spawn(function()
+		while true do
+			task.wait(income.Interval)
+			for _, state in pairs(states) do
+				if state.loaded then
+					state.coins.Value += income.Amount
+				end
+			end
+		end
+	end)
+end
+
+game:BindToClose(function()
+	local pending = 0
+	for player, state in pairs(states) do
+		pending += 1
+		task.spawn(function()
+			saveState(player, state)
+			pending -= 1
+		end)
+	end
+	local deadline = os.clock() + 25
+	while pending > 0 and os.clock() < deadline do
+		task.wait(0.2)
+	end
+end)
+]]></ProtectedString>
+			</Properties>
+		</Item>
+	</Item>
+	<Item class="ServerStorage" referent="RBX0000000000000000000000000000000A">
+		<Properties>
+			<string name="Name">ServerStorage</string>
+		</Properties>
+		<Item class="Folder" referent="RBX00000000000000000000000000000009">
+			<Properties>
+				<string name="Name">ShopTools</string>
+			</Properties>
+		</Item>
+	</Item>
+	<Item class="StarterPlayer" referent="RBX0000000000000000000000000000000E">
+		<Properties>
+			<string name="Name">StarterPlayer</string>
+		</Properties>
+		<Item class="StarterPlayerScripts" referent="RBX0000000000000000000000000000000D">
+			<Properties>
+				<string name="Name">StarterPlayerScripts</string>
+			</Properties>
+			<Item class="ModuleScript" referent="RBX0000000000000000000000000000000B">
+				<Properties>
+					<string name="Name">ShopUI</string>
+					<ProtectedString name="Source"><![CDATA[-- ShopUI (ModuleScript) -> StarterPlayer > StarterPlayerScripts
+-- Builds the whole shop window from code. ShopClient drives it.
+--
+--   local ui = ShopUI.new(Config, strings, callbacks)
+--   callbacks: onToggle(open)  onCategory(id)  onSearch(text)  onBuy(item)
+--   ui:BuildCards(items)          create every card once
+--   ui:UpdateCards(stateOf)       stateOf(item) -> owned, canAfford
+--   ui:Filter(categoryId, query)  show / hide cards
+--   ui:SelectCategory(id)         highlight a sidebar button
+--   ui:SetBalance(n, instant)     animated number
+--   ui:SetOpen(bool)  ui:IsOpen()
+--   ui:Confirm(item, onYes)       confirmation popup
+--   ui:Toast(text, kind)          kind = "success" | "error" | "info"
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
+local ShopUI = {}
+ShopUI.__index = ShopUI
+
+local WHITE = Color3.new(1, 1, 1)
+
+-- Small helpers ---------------------------------------------------------------------
+local function make(class, props, parent)
+	local inst = Instance.new(class)
+	for key, value in pairs(props) do
+		inst[key] = value
+	end
+	inst.Parent = parent
+	return inst
+end
+
+local function corner(inst, radius)
+	return make("UICorner", { CornerRadius = UDim.new(0, radius) }, inst)
+end
+
+local function stroke(inst, color, thickness, transparency)
+	return make("UIStroke", {
+		Color = color,
+		Thickness = thickness or 1,
+		Transparency = transparency or 0,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+	}, inst)
+end
+
+local function gradient(inst, c1, c2, rotation)
+	return make("UIGradient", { Color = ColorSequence.new(c1, c2), Rotation = rotation or 0 }, inst)
+end
+
+local function padding(inst, left, top, right, bottom)
+	return make("UIPadding", {
+		PaddingLeft = UDim.new(0, left),
+		PaddingTop = UDim.new(0, top),
+		PaddingRight = UDim.new(0, right),
+		PaddingBottom = UDim.new(0, bottom),
+	}, inst)
+end
+
+local function tween(inst, seconds, props, style, direction)
+	local info = TweenInfo.new(seconds, style or Enum.EasingStyle.Quad, direction or Enum.EasingDirection.Out)
+	local t = TweenService:Create(inst, info, props)
+	t:Play()
+	return t
+end
+
+local function label(parent, props)
+	local base = {
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Font = Enum.Font.GothamMedium,
+		TextSize = 14,
+		TextColor3 = WHITE,
+	}
+	for key, value in pairs(props) do
+		base[key] = value
+	end
+	return make("TextLabel", base, parent)
+end
+
+local function commas(n)
+	local text = tostring(math.floor(n + 0.5))
+	local out = text:reverse():gsub("(%d%d%d)", "%1,"):reverse()
+	return (out:gsub("^,", ""))
+end
+
+-- Hover and press feedback. `colors` is read on every event, so states can change it.
+local function interactive(button, colors)
+	local scale = make("UIScale", { Scale = 1 }, button)
+	button.MouseEnter:Connect(function()
+		tween(button, 0.12, { BackgroundColor3 = colors.hover })
+	end)
+	button.MouseLeave:Connect(function()
+		tween(button, 0.12, { BackgroundColor3 = colors.normal })
+		tween(scale, 0.1, { Scale = 1 })
+	end)
+	button.MouseButton1Down:Connect(function()
+		tween(scale, 0.08, { Scale = 0.95 })
+	end)
+	button.MouseButton1Up:Connect(function()
+		tween(scale, 0.16, { Scale = 1 }, Enum.EasingStyle.Back)
+	end)
+	return scale
+end
+
+local function coinIcon(parent, size, theme)
+	local coin = make("Frame", {
+		Name = "Coin",
+		Size = UDim2.fromOffset(size, size),
+		BackgroundColor3 = theme.Coin,
+		BorderSizePixel = 0,
+	}, parent)
+	corner(coin, size)
+	stroke(coin, Color3.fromRGB(214, 150, 20), 1.5)
+	local inner = make("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.5, 0.5),
+		BackgroundColor3 = Color3.fromRGB(240, 170, 36),
+		BorderSizePixel = 0,
+	}, coin)
+	corner(inner, size)
+	return coin
+end
+
+-- AnchorPoint and Position for something that hugs the start or end edge
+-- (start = left for English, right for Arabic). yScale is 0, 0.5 or 1.
+local function edge(self, atStart, offset, yScale, yOffset)
+	local anchor = atStart and self.StartAnchor or (1 - self.StartAnchor)
+	local sign = atStart and self.Dir or -self.Dir
+	return Vector2.new(anchor, yScale), UDim2.new(anchor, sign * offset, yScale, yOffset or 0)
+end
+
+-- Window, header, sidebar, search and grid --------------------------------------------
+local function buildShell(self)
+	local theme = self.Theme
+
+	local gui = make("ScreenGui", {
+		Name = "NovaShop",
+		ResetOnSpawn = false,
+		IgnoreGuiInset = true,
+		DisplayOrder = 50,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	}, Players.LocalPlayer:WaitForChild("PlayerGui"))
+	self.Gui = gui
+
+	-- dark backdrop, closes the shop when clicked
+	self.Overlay = make("TextButton", {
+		Name = "Overlay",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = theme.Overlay,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Text = "",
+		AutoButtonColor = false,
+		Modal = true,
+		Visible = false,
+		ZIndex = 1,
+	}, gui)
+	self.Overlay.Activated:Connect(function()
+		self.Callbacks.onToggle(false)
+	end)
+
+	local window = make("Frame", {
+		Name = "Window",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.72, 0.82),
+		BackgroundColor3 = theme.Window,
+		BorderSizePixel = 0,
+		Active = true,
+		Visible = false,
+		ZIndex = 2,
+	}, gui)
+	corner(window, 18)
+	stroke(window, theme.Stroke, 1.5)
+	gradient(window, WHITE, Color3.fromRGB(205, 205, 218), 90)
+	make("UISizeConstraint", { MinSize = Vector2.new(480, 280), MaxSize = Vector2.new(980, 640) }, window)
+	self.Scale = make("UIScale", { Scale = 0.9 }, window)
+	self.Window = window
+end
+
+local function buildHeader(self)
+	local theme, S = self.Theme, self.S
+	local align = self.RTL and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left
+
+	local header = make("Frame", {
+		Name = "Header",
+		Size = UDim2.new(1, 0, 0, 64),
+		BackgroundTransparency = 1,
+	}, self.Window)
+	make("Frame", {
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.fromScale(0, 1),
+		Size = UDim2.new(1, 0, 0, 1),
+		BackgroundColor3 = theme.Stroke,
+		BorderSizePixel = 0,
+	}, header)
+
+	-- logo and title on the start side
+	local anchor, position = edge(self, true, 20, 0.5)
+	local logo = make("Frame", {
+		Name = "Logo",
+		AnchorPoint = anchor,
+		Position = position,
+		Size = UDim2.fromOffset(38, 38),
+		BackgroundColor3 = WHITE,
+		BorderSizePixel = 0,
+	}, header)
+	corner(logo, 11)
+	gradient(logo, theme.Accent, theme.Accent2, 45)
+	label(logo, { Text = "🛒", TextSize = 20, Size = UDim2.fromScale(1, 1) })
+
+	anchor, position = edge(self, true, 70, 0.5)
+	label(header, {
+		Name = "Title",
+		Text = S.Title,
+		Font = Enum.Font.GothamBold,
+		TextSize = 22,
+		TextColor3 = theme.Text,
+		AnchorPoint = anchor,
+		Position = position,
+		Size = UDim2.fromOffset(200, 30),
+		TextXAlignment = align,
+	})
+
+	-- close button on the end side
+	anchor, position = edge(self, false, 16, 0.5)
+	local close = make("TextButton", {
+		Name = "Close",
+		AnchorPoint = anchor,
+		Position = position,
+		Size = UDim2.fromOffset(38, 38),
+		BackgroundColor3 = theme.Panel,
+		BorderSizePixel = 0,
+		AutoButtonColor = false,
+		Text = "X",
+		Font = Enum.Font.GothamBold,
+		TextSize = 16,
+		TextColor3 = theme.SubText,
+	}, header)
+	corner(close, 11)
+	stroke(close, theme.Stroke, 1)
+	interactive(close, { normal = theme.Panel, hover = theme.Danger:Lerp(theme.Panel, 0.6) })
+	close.Activated:Connect(function()
+		self.Callbacks.onToggle(false)
+	end)
+
+	-- balance pill next to it
+	anchor, position = edge(self, false, 66, 0.5)
+	local pill = make("Frame", {
+		Name = "Balance",
+		AnchorPoint = anchor,
+		Position = position,
+		Size = UDim2.fromOffset(150, 38),
+		BackgroundColor3 = theme.Panel,
+		BorderSizePixel = 0,
+	}, header)
+	corner(pill, 19)
+	stroke(pill, theme.Stroke, 1)
+	self.PillScale = make("UIScale", { Scale = 1 }, pill)
+
+	local coin = coinIcon(pill, 22, theme)
+	coin.AnchorPoint, coin.Position = edge(self, true, 10, 0.5)
+
+	anchor, position = edge(self, false, 8, 0.5)
+	self.BalanceLabel = label(pill, {
+		Name = "Amount",
+		Text = "0",
+		Font = Enum.Font.GothamBold,
+		TextSize = 17,
+		TextColor3 = theme.Coin,
+		AnchorPoint = anchor,
+		Position = position,
+		Size = UDim2.new(1, -44, 1, 0),
+	})
+
+	self.BalanceValue = make("NumberValue", { Value = 0 }, self.Gui)
+	self.BalanceValue.Changed:Connect(function(value)
+		self.BalanceLabel.Text = commas(value)
+	end)
+end
+
+local function buildSidebar(self)
+	local theme = self.Theme
+	local align = self.RTL and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left
+
+	local anchor, position = edge(self, true, 14, 0, 78)
+	local bar = make("ScrollingFrame", {
+		Name = "Sidebar",
+		AnchorPoint = anchor,
+		Position = position,
+		Size = UDim2.new(0, 164, 1, -92),
+		BackgroundColor3 = theme.Panel,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 0,
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+	}, self.Window)
+	corner(bar, 14)
+	padding(bar, 8, 8, 8, 8)
+	make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, bar)
+
+	local list = { { Id = "all", Name = self.S.All, Icon = "✨" } }
+	for _, category in ipairs(self.Config.Categories) do
+		table.insert(list, { Id = category.Id, Name = self.Config.T(category.Name), Icon = category.Icon })
+	end
+
+	for index, category in ipairs(list) do
+		local button = make("TextButton", {
+			Name = category.Id,
+			LayoutOrder = index,
+			Size = UDim2.new(1, 0, 0, 42),
+			BackgroundColor3 = WHITE,
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			AutoButtonColor = false,
+			Text = "",
+		}, bar)
+		corner(button, 11)
+		local glow = gradient(button, theme.Accent, theme.Accent2, 0)
+		glow.Enabled = false
+
+		local iconAnchor, iconPosition = edge(self, true, 10, 0.5)
+		label(button, {
+			Name = "Icon",
+			Text = category.Icon or "",
+			TextSize = 18,
+			AnchorPoint = iconAnchor,
+			Position = iconPosition,
+			Size = UDim2.fromOffset(28, 28),
+		})
+
+		local nameAnchor, namePosition = edge(self, true, 44, 0.5)
+		local name = label(button, {
+			Name = "Name",
+			Text = category.Name,
+			Font = Enum.Font.GothamBold,
+			TextSize = 14,
+			TextColor3 = theme.SubText,
+			AnchorPoint = nameAnchor,
+			Position = namePosition,
+			Size = UDim2.new(1, -54, 1, 0),
+			TextXAlignment = align,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+		})
+
+		button.MouseEnter:Connect(function()
+			if self.Category ~= category.Id then
+				tween(button, 0.12, { BackgroundTransparency = 0.9 })
+			end
+		end)
+		button.MouseLeave:Connect(function()
+			if self.Category ~= category.Id then
+				tween(button, 0.12, { BackgroundTransparency = 1 })
+			end
+		end)
+		button.Activated:Connect(function()
+			self.Callbacks.onCategory(category.Id)
+		end)
+
+		self.CategoryButtons[category.Id] = { Button = button, Glow = glow, Name = name }
+	end
+end
+
+local function buildContent(self)
+	local theme, S = self.Theme, self.S
+	local align = self.RTL and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left
+
+	local content = make("Frame", {
+		Name = "Content",
+		BackgroundTransparency = 1,
+		Position = UDim2.new(0, self.RTL and 14 or 192, 0, 78),
+		Size = UDim2.new(1, -206, 1, -92),
+	}, self.Window)
+
+	local search = make("Frame", {
+		Name = "Search",
+		Size = UDim2.new(1, 0, 0, 40),
+		BackgroundColor3 = theme.Panel,
+		BorderSizePixel = 0,
+	}, content)
+	corner(search, 12)
+	local searchStroke = stroke(search, theme.Stroke, 1)
+
+	local box = make("TextBox", {
+		Name = "Input",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ClearTextOnFocus = false,
+		Text = "",
+		PlaceholderText = S.Search,
+		PlaceholderColor3 = theme.SubText,
+		TextColor3 = theme.Text,
+		Font = Enum.Font.GothamMedium,
+		TextSize = 14,
+		TextXAlignment = align,
+	}, search)
+	padding(box, 14, 0, 14, 0)
+	box:GetPropertyChangedSignal("Text"):Connect(function()
+		self.Callbacks.onSearch(box.Text)
+	end)
+	box.Focused:Connect(function()
+		tween(searchStroke, 0.15, { Color = theme.Accent })
+	end)
+	box.FocusLost:Connect(function()
+		tween(searchStroke, 0.15, { Color = theme.Stroke })
+	end)
+
+	local grid = make("ScrollingFrame", {
+		Name = "Grid",
+		Position = UDim2.fromOffset(0, 52),
+		Size = UDim2.new(1, 0, 1, -52),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		ScrollBarThickness = 4,
+		ScrollBarImageColor3 = theme.Stroke,
+		VerticalScrollBarInset = Enum.ScrollBarInset.Always,
+	}, content)
+	padding(grid, 3, 3, 3, 8)
+	local layout = make("UIGridLayout", {
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		CellPadding = UDim2.fromOffset(12, 12),
+		CellSize = UDim2.fromOffset(176, 232),
+	}, grid)
+
+	-- as many columns as fit, cards share the free width
+	local function resize()
+		local scale = math.max(self.Scale.Scale, 0.1)
+		local width = grid.AbsoluteSize.X / scale - grid.ScrollBarThickness - 10
+		local columns = math.max(2, math.floor((width + 12) / 188))
+		local cell = math.floor((width - 12 * (columns - 1)) / columns)
+		layout.CellSize = UDim2.fromOffset(cell, 232)
+	end
+	grid:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
+	task.defer(resize)
+
+	self.Grid = grid
+	self.Empty = label(content, {
+		Name = "Empty",
+		Text = S.Empty,
+		TextSize = 16,
+		TextColor3 = theme.SubText,
+		Position = UDim2.fromOffset(0, 52),
+		Size = UDim2.new(1, 0, 1, -52),
+		Visible = false,
+	})
+end
+
+function ShopUI:SelectCategory(id)
+	self.Category = id
+	for categoryId, ref in pairs(self.CategoryButtons) do
+		local selected = categoryId == id
+		ref.Glow.Enabled = selected
+		tween(ref.Button, 0.15, { BackgroundTransparency = selected and 0 or 1 })
+		tween(ref.Name, 0.15, { TextColor3 = selected and WHITE or self.Theme.SubText })
+	end
+end
+
+-- Cards -------------------------------------------------------------------------------
+local function buildCard(self, item, index)
+	local theme, S = self.Theme, self.S
+	local rarity = self.Rarity[item.Rarity] or self.Rarity.Common
+	local align = self.RTL and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left
+
+	local card = make("Frame", {
+		Name = item.Id,
+		LayoutOrder = index,
+		BackgroundColor3 = theme.Card,
+		BorderSizePixel = 0,
+	}, self.Grid)
+	corner(card, 14)
+	local cardStroke = stroke(card, theme.Stroke, 1.2)
+	padding(card, 10, 10, 10, 10)
+	make("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, card)
+
+	-- icon area tinted with the rarity color
+	local iconBox = make("Frame", {
+		Name = "IconBox",
+		LayoutOrder = 1,
+		Size = UDim2.new(1, 0, 0, 92),
+		BackgroundColor3 = rarity:Lerp(theme.Card, 0.72),
+		BorderSizePixel = 0,
+	}, card)
+	corner(iconBox, 10)
+	gradient(iconBox, WHITE, Color3.fromRGB(190, 190, 205), 90)
+
+	local glow = make("Frame", {
+		Name = "Glow",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(66, 66),
+		BackgroundColor3 = rarity,
+		BackgroundTransparency = 0.8,
+		BorderSizePixel = 0,
+	}, iconBox)
+	corner(glow, 66)
+
+	if item.Image then
+		make("ImageLabel", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromOffset(60, 60),
+			BackgroundTransparency = 1,
+			Image = item.Image,
+			ScaleType = Enum.ScaleType.Fit,
+		}, iconBox)
+	else
+		label(iconBox, {
+			Text = item.Icon or "🎁",
+			TextSize = 42,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(1, 1),
+		})
+	end
+
+	-- rarity chip in the corner
+	local chipAnchor, chipPosition = edge(self, true, 6, 0, 6)
+	local chip = make("Frame", {
+		Name = "Chip",
+		AnchorPoint = chipAnchor,
+		Position = chipPosition,
+		Size = UDim2.fromOffset(58, 18),
+		BackgroundColor3 = rarity,
+		BorderSizePixel = 0,
+	}, iconBox)
+	corner(chip, 9)
+	label(chip, {
+		Text = S[item.Rarity or "Common"] or "",
+		Font = Enum.Font.GothamBold,
+		TextSize = 11,
+		TextColor3 = theme.Window,
+		Size = UDim2.fromScale(1, 1),
+	})
+
+	label(card, {
+		Name = "ItemName",
+		LayoutOrder = 2,
+		Text = self.Config.T(item.Name),
+		Font = Enum.Font.GothamBold,
+		TextSize = 16,
+		TextColor3 = theme.Text,
+		Size = UDim2.new(1, 0, 0, 20),
+		TextXAlignment = align,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+	})
+	label(card, {
+		Name = "ItemDesc",
+		LayoutOrder = 3,
+		Text = self.Config.T(item.Desc or ""),
+		TextSize = 12,
+		TextColor3 = theme.SubText,
+		Size = UDim2.new(1, 0, 0, 30),
+		TextXAlignment = align,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		TextWrapped = true,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+	})
+
+	-- buy button: coin + price, or a status text
+	local button = make("TextButton", {
+		Name = "Buy",
+		LayoutOrder = 4,
+		Size = UDim2.new(1, 0, 0, 36),
+		BackgroundColor3 = WHITE,
+		BorderSizePixel = 0,
+		AutoButtonColor = false,
+		Text = "",
+	}, card)
+	corner(button, 10)
+	local buttonGradient = gradient(button, theme.Accent, theme.Accent2, 0)
+
+	local row = make("Frame", { Name = "Row", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, button)
+	make("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		VerticalAlignment = Enum.VerticalAlignment.Center,
+		Padding = UDim.new(0, 6),
+	}, row)
+	local coin = coinIcon(row, 16, theme)
+	coin.LayoutOrder = 1
+	local price = label(row, {
+		Name = "Price",
+		LayoutOrder = 2,
+		Text = commas(item.Price),
+		Font = Enum.Font.GothamBold,
+		TextSize = 15,
+		AutomaticSize = Enum.AutomaticSize.X,
+		Size = UDim2.fromOffset(0, 20),
+	})
+	local status = label(button, {
+		Name = "Status",
+		Text = "",
+		Font = Enum.Font.GothamBold,
+		TextSize = 14,
+		Size = UDim2.fromScale(1, 1),
+		Visible = false,
+	})
+
+	local colors = { normal = WHITE, hover = Color3.fromRGB(226, 226, 240) }
+	interactive(button, colors)
+	button.Activated:Connect(function()
+		self.Callbacks.onBuy(item)
+	end)
+
+	card.MouseEnter:Connect(function()
+		tween(cardStroke, 0.15, { Color = rarity })
+	end)
+	card.MouseLeave:Connect(function()
+		tween(cardStroke, 0.15, { Color = theme.Stroke })
+	end)
+
+	self.Cards[item.Id] = {
+		Item = item,
+		Card = card,
+		Button = button,
+		Gradient = buttonGradient,
+		Colors = colors,
+		Row = row,
+		Price = price,
+		Status = status,
+	}
+end
+
+local function applyState(self, ref, owned, canAfford)
+	local theme = self.Theme
+	if owned then
+		ref.Gradient.Enabled = false
+		ref.Colors.normal = theme.Success:Lerp(theme.Card, 0.8)
+		ref.Colors.hover = ref.Colors.normal
+		ref.Row.Visible = false
+		ref.Status.Visible = true
+		ref.Status.Text = self.S.Owned
+		ref.Status.TextColor3 = theme.Success
+	elseif canAfford then
+		ref.Gradient.Enabled = true
+		ref.Colors.normal = WHITE
+		ref.Colors.hover = Color3.fromRGB(226, 226, 240)
+		ref.Row.Visible = true
+		ref.Status.Visible = false
+		ref.Price.TextColor3 = WHITE
+	else
+		ref.Gradient.Enabled = false
+		ref.Colors.normal = theme.Panel
+		ref.Colors.hover = theme.Stroke
+		ref.Row.Visible = true
+		ref.Status.Visible = false
+		ref.Price.TextColor3 = theme.Danger
+	end
+	ref.Button.BackgroundColor3 = ref.Colors.normal
+end
+
+function ShopUI:BuildCards(items)
+	for index, item in ipairs(items) do
+		buildCard(self, item, index)
+	end
+end
+
+function ShopUI:UpdateCards(stateOf)
+	for _, ref in pairs(self.Cards) do
+		local owned, canAfford = stateOf(ref.Item)
+		applyState(self, ref, owned, canAfford)
+	end
+end
+
+function ShopUI:Filter(categoryId, query)
+	query = string.lower(query or "")
+	local shown = 0
+	for _, ref in pairs(self.Cards) do
+		local item = ref.Item
+		local text = string.lower(self.Config.T(item.Name) .. " " .. self.Config.T(item.Desc or ""))
+		local visible = (categoryId == "all" or item.Category == categoryId)
+			and (query == "" or string.find(text, query, 1, true) ~= nil)
+		ref.Card.Visible = visible
+		if visible then
+			shown += 1
+		end
+	end
+	self.Empty.Visible = shown == 0
+end
+
+function ShopUI:SetBalance(amount, instant)
+	local value = self.BalanceValue
+	if instant or not self.Opened then
+		value.Value = amount
+		return
+	end
+	if value.Value == amount then
+		return
+	end
+	tween(value, 0.5, { Value = amount }, Enum.EasingStyle.Quint)
+	tween(self.PillScale, 0.1, { Scale = 1.08 })
+	task.delay(0.1, function()
+		tween(self.PillScale, 0.25, { Scale = 1 }, Enum.EasingStyle.Back)
+	end)
+end
+
+-- Toast, confirm popup, open button ----------------------------------------------------
+local function buildToast(self)
+	local theme = self.Theme
+	local align = self.RTL and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left
+
+	local toast = make("Frame", {
+		Name = "Toast",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, -80),
+		Size = UDim2.fromOffset(360, 52),
+		BackgroundColor3 = theme.Panel,
+		BorderSizePixel = 0,
+		ZIndex = 30,
+	}, self.Gui)
+	corner(toast, 14)
+	stroke(toast, theme.Stroke, 1.5)
+
+	local dotAnchor, dotPosition = edge(self, true, 16, 0.5)
+	local dot = make("Frame", {
+		Name = "Dot",
+		AnchorPoint = dotAnchor,
+		Position = dotPosition,
+		Size = UDim2.fromOffset(12, 12),
+		BackgroundColor3 = theme.Accent2,
+		BorderSizePixel = 0,
+	}, toast)
+	corner(dot, 12)
+
+	local textAnchor, textPosition = edge(self, true, 38, 0.5)
+	local text = label(toast, {
+		Name = "Text",
+		Font = Enum.Font.GothamBold,
+		TextSize = 14,
+		TextColor3 = theme.Text,
+		AnchorPoint = textAnchor,
+		Position = textPosition,
+		Size = UDim2.new(1, -54, 1, -8),
+		TextWrapped = true,
+		TextXAlignment = align,
+	})
+	self.ToastRefs = { Frame = toast, Dot = dot, Text = text }
+end
+
+function ShopUI:Toast(message, kind)
+	local refs, theme = self.ToastRefs, self.Theme
+	refs.Dot.BackgroundColor3 = kind == "success" and theme.Success or kind == "error" and theme.Danger or theme.Accent2
+	refs.Text.Text = message
+
+	self.ToastToken += 1
+	local token = self.ToastToken
+	tween(refs.Frame, 0.35, { Position = UDim2.new(0.5, 0, 0, 20) }, Enum.EasingStyle.Back)
+	task.delay(2.8, function()
+		if token == self.ToastToken then
+			tween(refs.Frame, 0.25, { Position = UDim2.new(0.5, 0, 0, -80) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		end
+	end)
+end
+
+local function buildConfirm(self)
+	local theme, S = self.Theme, self.S
+
+	local dim = make("TextButton", {
+		Name = "ConfirmDim",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.new(0, 0, 0),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Text = "",
+		AutoButtonColor = false,
+		Visible = false,
+		ZIndex = 10,
+	}, self.Gui)
+
+	local box = make("Frame", {
+		Name = "Box",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(340, 230),
+		BackgroundColor3 = theme.Window,
+		BorderSizePixel = 0,
+		Active = true,
+	}, dim)
+	corner(box, 18)
+	stroke(box, theme.Stroke, 1.5)
+	padding(box, 20, 18, 20, 18)
+	local scale = make("UIScale", { Scale = 0.85 }, box)
+
+	label(box, {
+		Name = "Heading",
+		Text = S.ConfirmTitle,
+		Font = Enum.Font.GothamBold,
+		TextSize = 18,
+		TextColor3 = theme.Text,
+		Size = UDim2.new(1, 0, 0, 24),
+	})
+	local icon = label(box, {
+		Name = "Icon",
+		TextSize = 44,
+		Position = UDim2.fromOffset(0, 34),
+		Size = UDim2.new(1, 0, 0, 52),
+	})
+	local message = label(box, {
+		Name = "Message",
+		TextSize = 15,
+		TextColor3 = theme.SubText,
+		TextWrapped = true,
+		Position = UDim2.fromOffset(0, 92),
+		Size = UDim2.new(1, 0, 0, 40),
+	})
+
+	local buttons = make("Frame", {
+		Name = "Buttons",
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.fromScale(0, 1),
+		Size = UDim2.new(1, 0, 0, 40),
+		BackgroundTransparency = 1,
+	}, box)
+	make("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Padding = UDim.new(0, 10),
+	}, buttons)
+
+	local function actionButton(order, text, filled)
+		local normal = filled and WHITE or theme.Panel
+		local button = make("TextButton", {
+			LayoutOrder = order,
+			Size = UDim2.new(0.5, -5, 1, 0),
+			BackgroundColor3 = normal,
+			BorderSizePixel = 0,
+			AutoButtonColor = false,
+			Text = "",
+		}, buttons)
+		corner(button, 11)
+		if filled then
+			gradient(button, theme.Accent, theme.Accent2, 0)
+		else
+			stroke(button, theme.Stroke, 1)
+		end
+		label(button, {
+			Text = text,
+			Font = Enum.Font.GothamBold,
+			TextSize = 15,
+			TextColor3 = filled and WHITE or theme.SubText,
+			Size = UDim2.fromScale(1, 1),
+		})
+		interactive(button, { normal = normal, hover = filled and Color3.fromRGB(226, 226, 240) or theme.Stroke })
+		return button
+	end
+	local cancel = actionButton(1, S.Cancel, false)
+	local yes = actionButton(2, S.Yes, true)
+
+	self.ConfirmRefs = { Dim = dim, Scale = scale, Icon = icon, Message = message }
+	cancel.Activated:Connect(function()
+		self:HideConfirm()
+	end)
+	dim.Activated:Connect(function()
+		self:HideConfirm()
+	end)
+	yes.Activated:Connect(function()
+		local callback = self.OnConfirm
+		self:HideConfirm()
+		if callback then
+			callback()
+		end
+	end)
+end
+
+function ShopUI:Confirm(item, onYes)
+	local refs = self.ConfirmRefs
+	self.OnConfirm = onYes
+	self.ConfirmOpen = true
+	refs.Icon.Text = item.Image and "" or (item.Icon or "🎁")
+	refs.Message.Text = string.format(self.S.ConfirmText, self.Config.T(item.Name), commas(item.Price))
+	refs.Dim.Visible = true
+	refs.Scale.Scale = 0.85
+	tween(refs.Dim, 0.18, { BackgroundTransparency = 0.45 })
+	tween(refs.Scale, 0.25, { Scale = 1 }, Enum.EasingStyle.Back)
+end
+
+function ShopUI:HideConfirm()
+	if not self.ConfirmOpen then
+		return
+	end
+	self.ConfirmOpen = false
+	self.OnConfirm = nil
+	local refs = self.ConfirmRefs
+	tween(refs.Dim, 0.15, { BackgroundTransparency = 1 })
+	task.delay(0.16, function()
+		if not self.ConfirmOpen then
+			refs.Dim.Visible = false
+		end
+	end)
+end
+
+local function buildOpenButton(self)
+	if not self.Config.ShowOpenButton then
+		return
+	end
+	local theme = self.Theme
+
+	local button = make("TextButton", {
+		Name = "OpenButton",
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 14, 0.5, 0),
+		Size = UDim2.fromOffset(124, 44),
+		BackgroundColor3 = WHITE,
+		BorderSizePixel = 0,
+		AutoButtonColor = false,
+		Text = "",
+		ZIndex = 0,
+	}, self.Gui)
+	corner(button, 22)
+	gradient(button, theme.Accent, theme.Accent2, 0)
+	stroke(button, WHITE, 1.5, 0.75)
+	label(button, {
+		Text = "🛒  " .. self.S.OpenButton,
+		Font = Enum.Font.GothamBold,
+		TextSize = 16,
+		Size = UDim2.fromScale(1, 1),
+	})
+	interactive(button, { normal = WHITE, hover = Color3.fromRGB(226, 226, 240) })
+	button.Activated:Connect(function()
+		self.Callbacks.onToggle(not self.Opened)
+	end)
+end
+
+-- Open / close ----------------------------------------------------------------------------
+function ShopUI:IsOpen()
+	return self.Opened
+end
+
+function ShopUI:SetOpen(open)
+	if open == self.Opened then
+		return
+	end
+	self.Opened = open
+
+	if open then
+		self.Overlay.Visible = true
+		self.Window.Visible = true
+		tween(self.Overlay, 0.2, { BackgroundTransparency = 0.45 })
+		tween(self.Scale, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
+	else
+		self:HideConfirm()
+		tween(self.Overlay, 0.18, { BackgroundTransparency = 1 })
+		tween(self.Scale, 0.18, { Scale = 0.92 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		task.delay(0.2, function()
+			if not self.Opened then
+				self.Window.Visible = false
+				self.Overlay.Visible = false
+			end
+		end)
+	end
+end
+
+-- Constructor -------------------------------------------------------------------------------
+function ShopUI.new(config, strings, callbacks)
+	local self = setmetatable({}, ShopUI)
+	self.Config = config
+	self.S = strings
+	self.Callbacks = callbacks
+	self.Theme = config.Theme
+	self.Rarity = config.Rarity
+	self.RTL = config.Language == "ar"
+	self.StartAnchor = self.RTL and 1 or 0
+	self.Dir = self.RTL and -1 or 1
+	self.Cards = {}
+	self.CategoryButtons = {}
+	self.Opened = false
+	self.ConfirmOpen = false
+	self.ToastToken = 0
+	self.Category = "all"
+
+	buildShell(self)
+	buildHeader(self)
+	buildSidebar(self)
+	buildContent(self)
+	buildToast(self)
+	buildConfirm(self)
+	buildOpenButton(self)
+	return self
+end
+
+return ShopUI
+]]></ProtectedString>
+				</Properties>
+			</Item>
+			<Item class="LocalScript" referent="RBX0000000000000000000000000000000C">
+				<Properties>
+					<string name="Name">ShopClient</string>
+					<ProtectedString name="Source"><![CDATA[-- ShopClient (LocalScript) -> StarterPlayer > StarterPlayerScripts
+-- Connects the shop window to the player's coins and to the server.
+-- It never changes coins itself: it only asks the server to buy something.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local CollectionService = game:GetService("CollectionService")
+
+local player = Players.LocalPlayer
+local Config = require(ReplicatedStorage:WaitForChild("ShopConfig"))
+local ShopUI = require(script.Parent:WaitForChild("ShopUI"))
+local S = Config.Strings[Config.Language] or Config.Strings.en
+
+local purchaseRF = ReplicatedStorage:WaitForChild("ShopRemotes"):WaitForChild("Purchase")
+local coins = player:WaitForChild("leaderstats"):WaitForChild(Config.StatName)
+local owned = player:WaitForChild("ShopOwned")
+
+local currentCategory = "all"
+local currentQuery = ""
+local buying = false
+local ui
+
+local function isOwned(item)
+	return not Config.IsRepeatable(item) and owned:FindFirstChild(item.Id) ~= nil
+end
+
+local function refresh()
+	ui:SetBalance(coins.Value)
+	ui:UpdateCards(function(item)
+		return isOwned(item), coins.Value >= item.Price
+	end)
+end
+
+-- server answer code -> text key
+local errorKeys = {
+	funds = "ErrFunds",
+	owned = "ErrOwned",
+	busy = "ErrBusy",
+	loading = "ErrLoading",
+}
+
+local function buy(item)
+	if buying then
+		return
+	end
+	buying = true
+
+	local ok, response = pcall(function()
+		return purchaseRF:InvokeServer(item.Id)
+	end)
+	buying = false
+
+	if ok and type(response) == "table" and response.ok then
+		ui:Toast(string.format(S.Bought, Config.T(item.Name)), "success")
+	else
+		local key = (ok and type(response) == "table" and errorKeys[response.code]) or "ErrGeneric"
+		ui:Toast(S[key], "error")
+	end
+	refresh()
+end
+
+ui = ShopUI.new(Config, S, {
+	onToggle = function(open)
+		ui:SetOpen(open)
+	end,
+
+	onCategory = function(id)
+		currentCategory = id
+		ui:SelectCategory(id)
+		ui:Filter(currentCategory, currentQuery)
+	end,
+
+	onSearch = function(text)
+		currentQuery = text
+		ui:Filter(currentCategory, currentQuery)
+	end,
+
+	onBuy = function(item)
+		if isOwned(item) then
+			ui:Toast(S.ErrOwned, "info")
+		elseif coins.Value < item.Price then
+			ui:Toast(S.ErrFunds, "error")
+		else
+			ui:Confirm(item, function()
+				buy(item)
+			end)
+		end
+	end,
+})
+
+ui:BuildCards(Config.Items)
+ui:SelectCategory("all")
+ui:Filter("all", "")
+ui:SetBalance(coins.Value, true)
+refresh()
+
+coins.Changed:Connect(refresh)
+owned.ChildAdded:Connect(refresh)
+owned.ChildRemoved:Connect(refresh)
+
+-- keyboard shortcut (ignored while typing in a text box)
+UserInputService.InputBegan:Connect(function(input, processed)
+	if not processed and input.KeyCode == Config.OpenKey then
+		ui:SetOpen(not ui:IsOpen())
+	end
+end)
+
+-- any ProximityPrompt with the tag opens the shop
+local function hookPrompt(prompt)
+	if prompt:IsA("ProximityPrompt") then
+		prompt.Triggered:Connect(function(who)
+			if who == player then
+				ui:SetOpen(true)
+			end
+		end)
+	end
+end
+
+for _, prompt in ipairs(CollectionService:GetTagged(Config.PromptTag)) do
+	hookPrompt(prompt)
+end
+CollectionService:GetInstanceAddedSignal(Config.PromptTag):Connect(hookPrompt)
+]]></ProtectedString>
+				</Properties>
+			</Item>
+		</Item>
+	</Item>
+</roblox>
